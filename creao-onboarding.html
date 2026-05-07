@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CREAO — Setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--surface:#111114;--surface2:#18181c;--border:#222226;--border2:#2e2e36;
+  --text:#ededf0;--text2:#8a8a98;--text3:#4e4e5a;
+  --accent:#6ee7b7;--accent2:#34d399;
+  --accent-dim:rgba(110,231,183,0.1);--accent-border:rgba(110,231,183,0.25);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.1);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.1);
+  --yellow:#fbbf24;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Geist',system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.glow{position:absolute;border-radius:50%;pointer-events:none}
+.g1{width:500px;height:500px;top:-150px;left:50%;transform:translateX(-50%);background:radial-gradient(circle,rgba(110,231,183,0.05),transparent 70%)}
+.g2{width:300px;height:300px;bottom:0;right:0;background:radial-gradient(circle,rgba(96,165,250,0.04),transparent 70%)}
+
+.shell{position:relative;z-index:1;display:flex;height:100vh;overflow:hidden}
+
+/* LEFT PANEL */
+.left{
+  width:320px;min-width:320px;
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:32px 28px;
+}
+.ob-logo{display:flex;align-items:center;gap:10px;margin-bottom:40px}
+.logo-mk{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,#6ee7b7,#3b82f6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;box-shadow:0 0 18px rgba(110,231,183,0.3)}
+.logo-lbl{font-weight:700;font-size:14px;letter-spacing:1.5px}
+
+.steps-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.step-nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:10px;cursor:default;
+  transition:background .15s;
+}
+.step-nav-item.done{opacity:0.6}
+.step-nav-item.active{background:var(--surface2)}
+.sni-num{
+  width:26px;height:26px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+  background:var(--surface2);color:var(--text3);
+  border:1px solid var(--border2);
+  transition:all .2s;
+}
+.step-nav-item.active .sni-num{background:var(--accent-dim);color:var(--accent);border-color:var(--accent-border)}
+.step-nav-item.done .sni-num{background:var(--accent-dim);color:var(--accent);border-color:var(--accent-border)}
+.sni-text{flex:1}
+.sni-label{font-size:13px;font-weight:500;color:var(--text3);transition:color .15s}
+.step-nav-item.active .sni-label{color:var(--text)}
+.sni-sub{font-size:11px;color:var(--text3)}
+
+/* Progress line */
+.progress-bar-wrap{margin-top:auto;padding-top:24px}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:8px}
+.prog-track{height:4px;background:var(--border2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px;transition:width .4s cubic-bezier(.34,1.56,.64,1)}
+
+/* RIGHT PANEL */
+.right{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.ob-header{padding:28px 40px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.skip-btn{font-size:12px;color:var(--text3);cursor:pointer;padding:6px 12px;border-radius:7px;border:1px solid var(--border);transition:all .12s}
+.skip-btn:hover{color:var(--text);border-color:var(--border2);background:var(--surface2)}
+
+.ob-body{flex:1;padding:0 40px 40px;display:flex;flex-direction:column}
+
+/* STEP PANELS */
+.step-panel{display:none;flex-direction:column;gap:0;animation:fadeUp .3s ease both}
+.step-panel.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.step-heading{font-size:24px;font-weight:700;line-height:1.3;margin-bottom:8px;margin-top:32px}
+.step-sub{font-size:14px;color:var(--text2);line-height:1.7;max-width:520px;margin-bottom:32px}
+
+/* USE CASE GRID */
+.use-case-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:32px}
+.uc-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:12px;padding:18px;cursor:pointer;transition:all .15s;
+  position:relative;
+}
+.uc-card:hover{border-color:var(--border2);background:var(--surface2)}
+.uc-card.selected{border-color:var(--accent);background:var(--accent-dim)}
+.uc-card.selected .uc-check{display:flex}
+.uc-check{
+  display:none;position:absolute;top:12px;right:12px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--accent);color:#000;
+  align-items:center;justify-content:center;font-size:10px;font-weight:700;
+}
+.uc-ico{font-size:24px;margin-bottom:10px}
+.uc-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.uc-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+/* TOOL GRID */
+.tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:32px}
+.tool-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:10px;padding:14px 10px;cursor:pointer;
+  text-align:center;transition:all .15s;position:relative;
+}
+.tool-card:hover{border-color:var(--border2);background:var(--surface2)}
+.tool-card.selected{border-color:var(--accent);background:var(--accent-dim)}
+.tool-card.selected .tc-check{display:flex}
+.tc-check{display:none;position:absolute;top:8px;right:8px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#000;align-items:center;justify-content:center;font-size:9px;font-weight:700}
+.tc-ico{font-size:22px;margin-bottom:8px}
+.tc-name{font-size:11px;font-weight:500;color:var(--text2)}
+
+/* FIRST TASK */
+.first-task-options{display:flex;flex-direction:column;gap:8px;margin-bottom:32px}
+.fto-card{
+  background:var(--surface);border:2px solid var(--border);
+  border-radius:12px;padding:16px 18px;cursor:pointer;
+  display:flex;align-items:center;gap:14px;transition:all .15s;
+  position:relative;
+}
+.fto-card:hover{border-color:var(--border2);background:var(--surface2)}
+.fto-card.selected{border-color:var(--accent);background:var(--accent-dim)}
+.fto-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.fto-body{flex:1}
+.fto-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.fto-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.fto-check{display:none;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#000;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.fto-card.selected .fto-check{display:flex}
+
+/* PROFILE FORM */
+.profile-form{display:flex;flex-direction:column;gap:14px;max-width:480px;margin-bottom:32px}
+.pf-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pf-field{display:flex;flex-direction:column;gap:6px}
+.pf-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px}
+.pf-input{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 13px;color:var(--text);font-size:13px;outline:none;transition:border-color .12s;font-family:'Geist',sans-serif}
+.pf-input:focus{border-color:var(--accent-border);box-shadow:0 0 0 3px rgba(110,231,183,0.05)}
+.pf-input::placeholder{color:var(--text3)}
+.pf-input.full{grid-column:1/-1}
+
+/* COMPANY SIZE */
+.size-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.size-btn{
+  padding:8px 18px;border-radius:8px;
+  font-size:12px;font-weight:500;
+  border:1px solid var(--border2);background:var(--surface);
+  color:var(--text2);cursor:pointer;transition:all .12s;font-family:inherit;
+}
+.size-btn:hover{border-color:var(--border2);color:var(--text)}
+.size-btn.selected{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);font-weight:600}
+
+/* DONE STATE */
+.done-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 20px;gap:16px;animation:fadeUp .4s ease both}
+.done-icon{width:70px;height:70px;border-radius:20px;background:var(--accent-dim);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;margin-bottom:8px;box-shadow:0 0 40px rgba(110,231,183,0.15)}
+.done-h{font-size:26px;font-weight:700;line-height:1.3}
+.done-sub{font-size:14px;color:var(--text2);max-width:400px;line-height:1.8}
+.done-extras{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:480px;margin-top:8px}
+.done-extra{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:left;cursor:pointer;transition:all .12s}
+.done-extra:hover{border-color:var(--border2);background:var(--surface2)}
+.de-ico{font-size:18px;margin-bottom:6px}
+.de-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.de-desc{font-size:11px;color:var(--text3)}
+
+/* NAV BUTTONS */
+.ob-nav{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:24px;border-top:1px solid var(--border)}
+.btn-back{padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .12s;font-family:inherit}
+.btn-back:hover{border-color:var(--border2);color:var(--text);background:var(--surface2)}
+.btn-next{padding:10px 24px;border-radius:8px;font-size:13px;font-weight:700;border:none;background:var(--accent);color:#000;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
+.btn-next:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-next:active{transform:none}
+
+@media(max-width:700px){
+  .left{display:none}
+  .ob-body{padding:0 20px 24px}
+  .use-case-grid{grid-template-columns:1fr}
+  .tool-grid{grid-template-columns:repeat(3,1fr)}
+  .pf-row{grid-template-columns:1fr}
+  .done-extras{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"><div class="glow g1"></div><div class="glow g2"></div></div>
+
+<div class="shell">
+
+  <!-- LEFT -->
+  <aside class="left">
+    <div class="ob-logo">
+      <div class="logo-mk">CR</div>
+      <span class="logo-lbl">CREAO</span>
+    </div>
+
+    <div class="steps-nav" id="steps-nav"></div>
+
+    <div class="progress-bar-wrap">
+      <div class="prog-labels">
+        <span>Setup Progress</span>
+        <span id="prog-label">0%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="ob-header">
+      <span></span>
+      <button class="skip-btn" onclick="skipAll()">Skip setup →</button>
+    </div>
+
+    <div class="ob-body">
+
+      <!-- STEP 1: Profile -->
+      <div class="step-panel active" id="step-1">
+        <h2 class="step-heading">Welcome! Let's set up your profile.</h2>
+        <p class="step-sub">This helps CREAO personalise your experience and configure your Super Agent correctly.</p>
+        <div class="profile-form">
+          <div class="pf-row">
+            <div class="pf-field"><div class="pf-label">First Name</div><input class="pf-input" placeholder="John"/></div>
+            <div class="pf-field"><div class="pf-label">Last Name</div><input class="pf-input" placeholder="Doe"/></div>
+          </div>
+          <div class="pf-field"><div class="pf-label">Job Title</div><input class="pf-input" placeholder="e.g. Founder, Head of Growth, Engineer"/></div>
+          <div class="pf-field"><div class="pf-label">Company</div><input class="pf-input" placeholder="Your company name"/></div>
+        </div>
+        <div style="margin-bottom:24px">
+          <div class="pf-label" style="margin-bottom:10px">Company Size</div>
+          <div class="size-row" id="size-row">
+            <button class="size-btn" onclick="selectSize(this)">Just me</button>
+            <button class="size-btn" onclick="selectSize(this)">2–10</button>
+            <button class="size-btn" onclick="selectSize(this)">11–50</button>
+            <button class="size-btn" onclick="selectSize(this)">51–200</button>
+            <button class="size-btn" onclick="selectSize(this)">200+</button>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <span></span>
+          <button class="btn-next" onclick="goStep(2)">Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Use Case -->
+      <div class="step-panel" id="step-2">
+        <h2 class="step-heading">What will you use CREAO for?</h2>
+        <p class="step-sub">Select all that apply — your Super Agent will be pre-configured for your primary workflows.</p>
+        <div class="use-case-grid" id="use-case-grid"></div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="goStep(1)">← Back</button>
+          <button class="btn-next" onclick="goStep(3)">Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Connect Tools -->
+      <div class="step-panel" id="step-3">
+        <h2 class="step-heading">Connect your tools.</h2>
+        <p class="step-sub">CREAO works best when your Super Agent can act on your behalf. Connect the tools you already use — you can add more later.</p>
+        <div class="tool-grid" id="tool-grid"></div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:32px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          All connections use OAuth — we never store your credentials.
+        </div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="goStep(2)">← Back</button>
+          <button class="btn-next" onclick="goStep(4)">Continue <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- STEP 4: First Task -->
+      <div class="step-panel" id="step-4">
+        <h2 class="step-heading">What's the first thing you want to run?</h2>
+        <p class="step-sub">Choose a starting point. Your Super Agent will be ready to execute this the moment you finish setup.</p>
+        <div class="first-task-options" id="first-task-options"></div>
+        <div class="ob-nav">
+          <button class="btn-back" onclick="goStep(3)">← Back</button>
+          <button class="btn-next" onclick="goStep(5)">Launch Agent <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Done -->
+      <div class="step-panel" id="step-5">
+        <div class="done-wrap">
+          <div class="done-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <h2 class="done-h">You're all set! 🎉</h2>
+          <p class="done-sub">Your Super Agent is configured and ready. Head to the chat to kick off your first task, or explore what else CREAO can do.</p>
+          <button class="btn-next" style="font-size:14px;padding:13px 32px;margin-top:8px" onclick="window.location.href='index.html'">
+            Open Super Agent
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="done-extras">
+            <div class="done-extra" onclick="window.location.href='index.html'">
+              <div class="de-ico">💬</div>
+              <div class="de-title">Start a chat</div>
+              <div class="de-desc">Talk to your agent and run your first task</div>
+            </div>
+            <div class="done-extra" onclick="window.location.href='index.html#rewards'">
+              <div class="de-ico">🎁</div>
+              <div class="de-title">Earn credits</div>
+              <div class="de-desc">Refer friends and complete tasks for free credits</div>
+            </div>
+            <div class="done-extra" onclick="window.location.href='index.html#agents'">
+              <div class="de-ico">🤖</div>
+              <div class="de-title">Build an agent</div>
+              <div class="de-desc">Turn a session into a reusable scheduled agent</div>
+            </div>
+            <div class="done-extra" onclick="window.location.href='index.html#integrations'">
+              <div class="de-ico">🔌</div>
+              <div class="de-title">Add more tools</div>
+              <div class="de-desc">Connect GitHub, Notion, LinkedIn and more</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const STEPS=[
+  {label:'Profile',sub:'About you'},
+  {label:'Use Case',sub:'What you need'},
+  {label:'Connect Tools',sub:'Your integrations'},
+  {label:'First Task',sub:'Quick win'},
+  {label:'Launch',sub:"You're ready"},
+];
+
+let currentStep=1;
+
+/* RENDER STEP NAV */
+function renderNav(){
+  document.getElementById('steps-nav').innerHTML=STEPS.map((s,i)=>{
+    const n=i+1;
+    const isDone=n<currentStep;
+    const isActive=n===currentStep;
+    return `<div class="step-nav-item ${isDone?'done':''} ${isActive?'active':''}">
+      <div class="sni-num">${isDone?'✓':n}</div>
+      <div class="sni-text">
+        <div class="sni-label">${s.label}</div>
+        <div class="sni-sub">${s.sub}</div>
+      </div>
+    </div>`;
+  }).join('');
+  const pct=Math.round(((currentStep-1)/STEPS.length)*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=pct+'%';
+}
+
+function goStep(n){
+  document.getElementById('step-'+currentStep).classList.remove('active');
+  currentStep=n;
+  document.getElementById('step-'+currentStep).classList.add('active');
+  renderNav();
+  document.querySelector('.right').scrollTop=0;
+}
+
+function skipAll(){window.location.href='index.html';}
+
+renderNav();
+
+/* USE CASES */
+const USE_CASES=[
+  {ico:'🔍',t:'Research & Reports',d:'Competitor analysis, market research, automated briefings'},
+  {ico:'🔁',t:'Workflow Automation',d:'Schedule recurring tasks across all your tools'},
+  {ico:'✉️',t:'Outreach & Sales',d:'Cold emails, follow-ups, lead enrichment'},
+  {ico:'📊',t:'Data Processing',d:'Clean, transform, and move data between systems'},
+  {ico:'📝',t:'Content Creation',d:'Blog posts, social copy, internal docs'},
+  {ico:'🤖',t:'Custom Agents',d:'Build reusable bots for specific business processes'},
+  {ico:'📅',t:'Scheduling & Ops',d:'Meeting prep, calendar summaries, task routing'},
+  {ico:'💬',t:'Internal Comms',d:'Slack digests, meeting notes, status reports'},
+];
+
+document.getElementById('use-case-grid').innerHTML=USE_CASES.map((u,i)=>`
+  <div class="uc-card" onclick="toggleUC(this)">
+    <div class="uc-check">✓</div>
+    <div class="uc-ico">${u.ico}</div>
+    <div class="uc-title">${u.t}</div>
+    <div class="uc-desc">${u.d}</div>
+  </div>`).join('');
+
+function toggleUC(el){el.classList.toggle('selected')}
+
+/* TOOLS */
+const TOOLS=[
+  {ico:'📧',n:'Gmail'},{ico:'📅',n:'Google Cal'},{ico:'📊',n:'Sheets'},
+  {ico:'💬',n:'Slack'},{ico:'📝',n:'Notion'},{ico:'🐙',n:'GitHub'},
+  {ico:'🔷',n:'LinkedIn'},{ico:'🐦',n:'X / Twitter'},{ico:'📌',n:'Trello'},
+  {ico:'🔥',n:'Firecrawl'},{ico:'♾️',n:'Zapier'},{ico:'📁',n:'Drive'},
+];
+
+document.getElementById('tool-grid').innerHTML=TOOLS.map(t=>`
+  <div class="tool-card" onclick="toggleTool(this)">
+    <div class="tc-check">✓</div>
+    <div class="tc-ico">${t.ico}</div>
+    <div class="tc-name">${t.n}</div>
+  </div>`).join('');
+
+function toggleTool(el){el.classList.toggle('selected')}
+
+/* FIRST TASKS */
+const FTASKS=[
+  {ico:'🔍',bg:'rgba(110,231,183,0.1)',t:'Research my top 3 competitors',d:'Get a structured report with pricing, features, and recent moves.'},
+  {ico:'📊',bg:'rgba(96,165,250,0.1)',t:'Summarize last week\'s performance data',d:'Pull from Sheets or a CSV and generate a clean briefing.'},
+  {ico:'✉️',bg:'rgba(167,139,250,0.1)',t:'Write a cold outreach sequence',d:'5 personalized emails for a target audience I\'ll describe.'},
+  {ico:'🔁',bg:'rgba(251,191,36,0.1)',t:'Set up a recurring weekly digest',d:'Schedule an automated report delivered every Monday morning.'},
+  {ico:'💬',bg:'rgba(251,146,60,0.1)',t:'Build a custom agent from scratch',d:'Describe any workflow and I\'ll configure a dedicated agent.'},
+];
+
+document.getElementById('first-task-options').innerHTML=FTASKS.map((f,i)=>`
+  <div class="fto-card" onclick="selectTask(this)">
+    <div class="fto-ico" style="background:${f.bg}">${f.ico}</div>
+    <div class="fto-body"><div class="fto-title">${f.t}</div><div class="fto-desc">${f.d}</div></div>
+    <div class="fto-check">✓</div>
+  </div>`).join('');
+
+function selectTask(el){
+  document.querySelectorAll('.fto-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectSize(el){
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+</script>
+</body>
+</html>

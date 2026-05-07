@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CREAO — Run It All</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0b;--sidebar:#0e0e10;--surface:#141416;--surface2:#1b1b1f;
+  --surface3:#222228;--border:#252528;--border2:#2e2e34;--border3:#383840;
+  --text:#ededf0;--text2:#8a8a96;--text3:#4e4e5a;
+  --accent:#6ee7b7;--accent2:#34d399;--accent3:#10b981;
+  --accent-dim:rgba(110,231,183,0.1);--accent-border:rgba(110,231,183,0.25);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,0.1);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,0.1);
+  --yellow:#fbbf24;--yellow-dim:rgba(251,191,36,0.1);
+  --red:#f87171;--red-dim:rgba(248,113,113,0.1);
+  --orange:#fb923c;
+  --sidebar-w:228px;--header-h:52px;--radius:10px;--radius-lg:14px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Geist',system-ui,sans-serif;font-size:14px;overflow:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;background:none;font-family:inherit;color:inherit;font-size:inherit;line-height:inherit}
+input,textarea,select{font-family:inherit;color:inherit;font-size:inherit;background:none}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:2px}
+::selection{background:rgba(110,231,183,0.2)}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:10}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sb-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,#6ee7b7,#3b82f6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;letter-spacing:-0.5px;flex-shrink:0;box-shadow:0 0 18px rgba(110,231,183,0.3)}
+.sb-label{font-weight:700;font-size:14px;letter-spacing:1.5px}
+.sb-badge{margin-left:auto;font-size:9px;font-weight:700;letter-spacing:0.8px;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border);padding:2px 7px;border-radius:20px}
+.sb-scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 8px}
+.sb-sec{font-size:9.5px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;padding:10px 10px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--text2);cursor:pointer;transition:background .12s,color .12s;position:relative;margin-bottom:1px;user-select:none}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--surface2);color:var(--text)}
+.nav-bar{position:absolute;left:0;top:20%;bottom:20%;width:2.5px;background:var(--accent);border-radius:0 2px 2px 0;display:none}
+.nav-item.active .nav-bar{display:block}
+.nav-ic{width:16px;height:16px;flex-shrink:0;color:var(--text3);transition:color .12s}
+.nav-item:hover .nav-ic,.nav-item.active .nav-ic{color:var(--text)}
+.nav-lbl{font-size:13px;font-weight:500;flex:1;white-space:nowrap}
+.nav-chip{font-size:10px;font-weight:600;padding:1px 7px;border-radius:20px}
+.nc-g{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border)}
+.nc-r{background:var(--red-dim);color:var(--red)}
+.new-btn{display:flex;align-items:center;gap:8px;margin:10px 8px 6px;padding:8px 12px;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s}
+.new-btn:hover{background:var(--surface3);border-color:var(--accent);color:var(--accent)}
+.recent-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:7px;cursor:pointer;color:var(--text3);font-size:12px;transition:all .12s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-item:hover{background:var(--surface2);color:var(--text2)}
+.rdot{width:4px;height:4px;border-radius:50%;background:var(--border3);flex-shrink:0}
+.sb-bottom{padding:10px 8px;border-top:1px solid var(--border);flex-shrink:0}
+.user-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:background .12s}
+.user-row:hover{background:var(--surface2)}
+.u-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:linear-gradient(140deg,#6ee7b7,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.u-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-plan{font-size:10px;color:var(--text3)}
+.u-chev{color:var(--text3);flex-shrink:0;font-size:11px;margin-left:auto}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.page{display:none;flex-direction:column;height:100%;overflow:hidden}
+.page.active{display:flex}
+
+/* CHAT */
+.ch-header{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--border);flex-shrink:0;min-height:var(--header-h)}
+.agent-pill{display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--border2);cursor:pointer;transition:all .12s}
+.agent-pill:hover{border-color:var(--border3)}
+.a-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 6px var(--accent)}50%{box-shadow:0 0 12px var(--accent)}}
+.a-name{font-size:13px;font-weight:500}
+.h-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.model-sel{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;background:var(--surface);border:1px solid var(--border);font-size:11px;color:var(--text2);cursor:pointer;transition:all .12s}
+.model-sel:hover{border-color:var(--border2);color:var(--text)}
+.m-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.ic-btn{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text3);cursor:pointer;transition:all .12s}
+.ic-btn:hover{background:var(--surface2);color:var(--text)}
+.chat-feed{flex:1;overflow-y:auto;padding:28px 0}
+.feed-in{max-width:760px;margin:0 auto;padding:0 28px}
+.empty-ch{display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 20px;gap:20px}
+.e-logo{width:54px;height:54px;border-radius:15px;background:linear-gradient(140deg,rgba(110,231,183,0.2),rgba(59,130,246,0.15));border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(110,231,183,0.1)}
+.e-h{font-size:22px;font-weight:700;color:var(--text);line-height:1.3}
+.e-sub{font-size:14px;color:var(--text2);line-height:1.8;max-width:400px}
+.prompt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px;margin-top:8px}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 15px;cursor:pointer;text-align:left;transition:all .15s}
+.pc:hover{border-color:var(--border3);background:var(--surface2)}
+.pc-ico{font-size:16px;margin-bottom:6px}
+.pc-t{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.pc-d{font-size:11px;color:var(--text3);line-height:1.5}
+.msg{display:flex;flex-direction:column;margin-bottom:22px}
+.msg.user{align-items:flex-end}
+.msg.assistant{align-items:flex-start}
+.msg-meta{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:11px;color:var(--text3)}
+.msg-av{width:20px;height:20px;border-radius:5px;flex-shrink:0;background:linear-gradient(140deg,#6ee7b7,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:#fff}
+.msg-bub{max-width:75%;padding:11px 15px;border-radius:12px;line-height:1.75;font-size:13.5px}
+.msg.user .msg-bub{background:var(--surface2);border:1px solid var(--border2);border-bottom-right-radius:3px;color:var(--text)}
+.msg.assistant .msg-bub{background:transparent;max-width:100%;padding:0;color:var(--text)}
+.msg-tools{display:flex;gap:3px;margin-top:8px;opacity:0;transition:opacity .15s}
+.msg:hover .msg-tools{opacity:1}
+.t-btn{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:5px;font-size:11px;color:var(--text3);border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:all .12s}
+.t-btn:hover{color:var(--text);border-color:var(--border2)}
+.typing-wrap{display:flex;align-items:center;gap:7px;padding:6px 0;margin-bottom:22px}
+.tdots{display:flex;gap:4px;align-items:center}
+.td{width:5px;height:5px;border-radius:50%;background:var(--text3);animation:tdb 1.2s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes tdb{0%,80%,100%{transform:scale(.8);opacity:.4}40%{transform:scale(1.2);opacity:1}}
+.input-area{padding:14px 20px 18px;border-top:1px solid var(--border);flex-shrink:0}
+.input-shell{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-lg);transition:border-color .15s,box-shadow .15s;overflow:hidden}
+.input-shell:focus-within{border-color:rgba(110,231,183,0.4);box-shadow:0 0 0 3px rgba(110,231,183,0.05)}
+.chat-inp{width:100%;padding:14px 16px 6px;background:transparent;border:none;outline:none;resize:none;color:var(--text);font-size:14px;line-height:1.65;min-height:48px;max-height:200px}
+.chat-inp::placeholder{color:var(--text3)}
+.inp-bar{display:flex;align-items:center;padding:8px 10px;gap:6px}
+.inp-acts{display:flex;align-items:center;gap:4px;flex:1}
+.a-chip{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:6px;background:transparent;border:1px solid var(--border);font-size:11px;color:var(--text3);cursor:pointer;transition:all .12s}
+.a-chip:hover{background:var(--surface2);border-color:var(--border2);color:var(--text2)}
+.send-btn{width:32px;height:32px;border-radius:8px;flex-shrink:0;background:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;border:none}
+.send-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.send-btn:active{transform:translateY(0)}
+
+/* SHARED PAGE HEADER */
+.pg-hdr{display:flex;align-items:center;gap:14px;padding:12px 28px;border-bottom:1px solid var(--border);flex-shrink:0;min-height:var(--header-h)}
+.pg-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.pg-title-ic{color:var(--accent)}
+.hdr-tabs{display:flex;align-items:center;gap:2px;margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:3px}
+.htab{padding:5px 14px;border-radius:7px;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .12s;white-space:nowrap}
+.htab.active{background:var(--surface2);color:var(--text)}
+.htab:hover:not(.active){color:var(--text)}
+
+/* PAGE BODY */
+.pg-body{flex:1;overflow-y:auto;padding:28px}
+.pg-in{max-width:880px;margin:0 auto}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,rgba(110,231,183,0.07),rgba(59,130,246,0.05));border:1px solid rgba(110,231,183,0.18);border-radius:16px;padding:28px 30px;margin-bottom:22px;display:flex;align-items:center;gap:28px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,183,0.06),transparent 70%);pointer-events:none}
+.hero-txt{flex:1}
+.hero-eye{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px}
+.hero-h{font-size:22px;font-weight:700;line-height:1.3;margin-bottom:10px}
+.hero-p{font-size:13px;color:var(--text2);line-height:1.8;max-width:500px}
+.hero-stats{display:flex;flex-direction:column;gap:10px;min-width:190px}
+.stat-c{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:14px 18px;text-align:center}
+.stat-v{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:-1px}
+.stat-l{font-size:10px;color:var(--text3);margin-top:2px;font-weight:500;text-transform:uppercase;letter-spacing:.8px}
+
+.sec-hd{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:12px}
+
+/* REFERRAL */
+.ref-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:22px}
+.ref-lbl{font-size:11px;color:var(--text3);margin-bottom:8px;font-weight:500}
+.ref-row{display:flex;gap:8px;margin-bottom:14px}
+.ref-inp{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text2);font-size:12px;outline:none;font-family:'Geist Mono',monospace;transition:border-color .12s}
+.ref-inp:focus{border-color:var(--accent-border)}
+.copy-btn{padding:10px 20px;border-radius:8px;background:var(--accent);color:#000;font-weight:700;font-size:12px;border:none;cursor:pointer;white-space:nowrap;transition:all .15s;letter-spacing:.3px}
+.copy-btn:hover{background:var(--accent2);transform:translateY(-1px)}
+.share-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.share-hint{font-size:11px;color:var(--text3)}
+.share-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:7px;font-size:11px;font-weight:600;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all .12s}
+.share-btn:hover{color:var(--text);border-color:var(--border3);background:var(--surface3)}
+.share-btn svg{width:13px;height:13px;flex-shrink:0}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px}
+.step-n{width:26px;height:26px;border-radius:7px;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;margin-bottom:12px;border:1px solid var(--accent-border)}
+.step-t{font-size:13px;font-weight:600;margin-bottom:6px}
+.step-d{font-size:12px;color:var(--text3);line-height:1.7}
+
+/* TABLE */
+.dt-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.dt-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--border)}
+.dt-title{font-size:13px;font-weight:600}
+.dt-badge{font-size:11px;color:var(--text3);background:var(--surface2);padding:2px 9px;border-radius:20px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--border)}
+th{padding:9px 20px;text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+td{padding:11px 20px;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.pill-g{background:var(--accent-dim);color:var(--accent)}
+.pill-y{background:var(--yellow-dim);color:var(--yellow)}
+.pill-r{background:var(--red-dim);color:var(--red)}
+.pill-b{background:var(--blue-dim);color:var(--blue)}
+.pdot{width:4px;height:4px;border-radius:50%;background:currentColor}
+.empty-row{padding:48px 20px;text-align:center;color:var(--text3);font-size:13px}
+
+/* TASKS */
+.tasks-list{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.task-row{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px 18px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.task-row:hover{border-color:var(--border3)}
+.task-row.done{opacity:.5}
+.t-ico{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:17px}
+.ti-g{background:var(--accent-dim)}.ti-b{background:var(--blue-dim)}.ti-p{background:var(--purple-dim)}.ti-y{background:var(--yellow-dim)}
+.t-body{flex:1;min-width:0}
+.t-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.t-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.t-end{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0}
+.t-rwd{font-size:13px;font-weight:700;color:var(--accent);font-family:'Geist Mono',monospace}
+.cta-btn{padding:5px 14px;border-radius:7px;background:var(--accent);color:#000;font-size:11px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;transition:all .12s}
+.cta-btn:hover{background:var(--accent2);transform:scale(1.03)}
+.done-ck{width:22px;height:22px;border-radius:50%;background:var(--accent-dim);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:11px;font-weight:700}
+.prog-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:22px}
+.prog-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.prog-t{font-size:13px;font-weight:600}
+.prog-pct{font-size:13px;font-weight:700;color:var(--accent);font-family:'Geist Mono',monospace}
+.prog-track{height:5px;background:var(--border2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent3),var(--accent));transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+
+/* LEADERBOARD */
+.lb-item{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--border);transition:background .1s}
+.lb-item:last-child{border-bottom:none}
+.lb-item:hover{background:var(--surface2)}
+.lb-rk{width:30px;text-align:center;flex-shrink:0;font-size:13px;font-weight:700;color:var(--text3)}
+.lb-rk.r1{color:#fbbf24;font-size:18px}.lb-rk.r2{color:#9ca3af;font-size:16px}.lb-rk.r3{color:#f97316;font-size:15px}
+.lb-av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.lb-nc{flex:1}
+.lb-n{font-size:13px;font-weight:500}
+.lb-r{font-size:11px;color:var(--text3)}
+.lb-pts{font-size:13px;font-weight:700;color:var(--accent);font-family:'Geist Mono',monospace}
+
+/* AGENTS */
+.agents-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:24px}
+.ag-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.ag-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(110,231,183,0.04),transparent);opacity:0;transition:opacity .2s}
+.ag-card:hover{border-color:var(--border3);transform:translateY(-1px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.ag-card:hover::before{opacity:1}
+.ag-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
+.ag-ico{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ag-meta-n{font-size:13px;font-weight:600;margin-bottom:2px}
+.ag-meta-r{font-size:10px;color:var(--text3)}
+.ag-desc{font-size:12px;color:var(--text3);line-height:1.65;flex:1;margin-bottom:14px}
+.ag-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.ag-sched{font-size:10px;color:var(--text3);display:flex;align-items:center;gap:4px}
+.ag-run{padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent-border);cursor:pointer;transition:all .12s}
+.ag-run:hover{background:var(--accent);color:#000}
+
+/* FILES */
+.files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:24px}
+.f-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;cursor:pointer;transition:all .12s}
+.f-card:hover{border-color:var(--border3);background:var(--surface2)}
+.f-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.f-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-meta{font-size:10px;color:var(--text3)}
+
+/* INTEGRATIONS */
+.int-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:22px}
+.int-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .12s}
+.int-card:hover{border-color:var(--border3);background:var(--surface2)}
+.int-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--surface2)}
+.int-n{font-size:13px;font-weight:600;margin-bottom:2px}
+.int-d{font-size:11px;color:var(--text3)}
+.int-st{margin-left:auto;flex-shrink:0}
+.conn-badge{font-size:10px;color:var(--accent);font-weight:600;background:var(--accent-dim);padding:3px 8px;border-radius:20px;border:1px solid var(--accent-border)}
+.conn-cta{font-size:10px;color:var(--text3);font-weight:600;padding:3px 8px;border-radius:20px;border:1px solid var(--border2);background:var(--surface2);cursor:pointer;transition:all .12s}
+.conn-cta:hover{border-color:var(--accent-border);color:var(--accent)}
+
+/* BUTTONS */
+.btn-p{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;background:var(--accent);color:#000;font-weight:700;font-size:12px;border:none;cursor:pointer;transition:all .12s}
+.btn-p:hover{background:var(--accent2)}
+.btn-o{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:transparent;color:var(--text2);font-weight:500;font-size:12px;border:1px solid var(--border2);cursor:pointer;transition:all .12s}
+.btn-o:hover{border-color:var(--border3);color:var(--text);background:var(--surface2)}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;z-index:9999;background:var(--surface2);border:1px solid var(--border3);border-radius:10px;padding:11px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;color:var(--text);box-shadow:0 8px 30px rgba(0,0,0,.5);transform:translateY(70px) scale(.95);opacity:0;transition:all .28s cubic-bezier(.34,1.56,.64,1);pointer-events:none;max-width:340px}
+.toast.show{transform:translateY(0) scale(1);opacity:1;pointer-events:all}
+.t-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* SETTINGS FIELDS */
+.s-field{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.s-input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:8px 12px;color:var(--text);outline:none;font-size:13px;transition:border-color .12s}
+.s-input:focus{border-color:var(--accent-border)}
+
+@media(max-width:800px){
+  .sidebar{width:52px;min-width:52px}
+  .sb-label,.sb-badge,.nav-lbl,.sb-sec,.u-name,.u-plan,.u-chev{display:none}
+  .sb-mark{margin:0 auto}.sb-logo{justify-content:center}
+  .new-btn{justify-content:center;padding:8px}.new-btn span{display:none}
+  .nav-item{justify-content:center;padding:9px}
+  .user-row{justify-content:center;padding:9px}
+  #recent-wrap{display:none}
+  .prompt-grid{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .hero-stats{display:none}
+  .hero{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">CR</div>
+    <span class="sb-label">CREAO</span>
+    <span class="sb-badge">BETA</span>
+  </div>
+
+  <button class="new-btn" onclick="navigate('chat');clearChat()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>New Chat</span>
+  </button>
+
+  <div class="sb-scroll">
+    <div class="sb-sec">Workspace</div>
+
+    <div class="nav-item active" data-page="chat" onclick="navigate('chat')">
+      <div class="nav-bar"></div>
+      <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span class="nav-lbl">Chat</span>
+    </div>
+    <div class="nav-item" data-page="agents" onclick="navigate('agents')">
+      <div class="nav-bar"></div>
+      <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+      <span class="nav-lbl">Agents</span>
+      <span class="nav-chip nc-g">3</span>
+    </div>
+    <div class="nav-item" data-page="files" onclick="navigate('files')">
+      <div class="nav-bar"></div>
+      <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      <span class="nav-lbl">Files</span>
+    </div>
+    <div class="nav-item" data-page="integrations" onclick="navigate('integrations')">
+      <div class="nav-bar"></div>
+      <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+      <span class="nav-lbl">Integrations</span>
+    </div>
+
+    <div class="sb-sec" style="margin-top:6px">Rewards</div>
+    <div class="nav-item" data-page="rewards" onclick="navigate('rewards')">
+      <div class="nav-bar"></div>
+      <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="nav-lbl">Rewards</span>
+      <span class="nav-chip nc-r">New</span>
+    </div>
+
+    <div id="recent-wrap">
+      <div class="sb-sec" style="margin-top:6px">Recent</div>
+      <div id="recent-list"></div>
+    </div>
+
+    <div class="sb-sec" style="margin-top:6px">Account</div>
+    <div class="nav-item" data-page="settings" onclick="navigate('settings')">
+      <div class="nav-bar"></div>
+      <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span class="nav-lbl">Settings</span>
+    </div>
+  </div>
+
+  <div class="sb-bottom">
+    <div class="user-row" onclick="toast('Account settings')">
+      <div class="u-av">JD</div>
+      <div style="flex:1;min-width:0">
+        <div class="u-name">John Doe</div>
+        <div class="u-plan">Free Plan · 0 credits</div>
+      </div>
+      <span class="u-chev">⌄</span>
+    </div>
+  </div>
+</aside>
+
+<!-- PAGES -->
+<main class="main">
+
+<!-- ── CHAT ── -->
+<div id="page-chat" class="page active">
+  <div class="ch-header">
+    <div class="agent-pill">
+      <div class="a-dot"></div>
+      <span class="a-name">Super Agent</span>
+      <span style="color:var(--text3);font-size:11px">⌄</span>
+    </div>
+    <div class="h-right">
+      <div class="model-sel" onclick="cycleModel()">
+        <span class="m-dot"></span>
+        <span id="m-name">Auto</span>
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="ic-btn" onclick="toast('Memory: 4 items stored')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      </div>
+      <div class="ic-btn" onclick="toast('Session saved as agent ✓')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      </div>
+      <div class="ic-btn" onclick="clearChat()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-feed" id="chat-feed">
+    <div class="feed-in">
+      <div class="empty-ch" id="empty-ch">
+        <div class="e-logo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h1 class="e-h">What can I run for you?</h1>
+        <p class="e-sub">Your Super Agent executes tasks end-to-end — research, write, connect to your tools, and run scheduled workflows.</p>
+        <div class="prompt-grid">
+          <div class="pc" onclick="sendQ('Research the top 5 competitors in the SaaS CRM space and write a structured comparison report')">
+            <div class="pc-ico">🔍</div><div class="pc-t">Research & Report</div><div class="pc-d">Deep analysis with structured output</div>
+          </div>
+          <div class="pc" onclick="sendQ('Every Monday at 9am, pull last week\'s sales from Google Sheets and post a summary to #revenue in Slack')">
+            <div class="pc-ico">🔁</div><div class="pc-t">Automate a Workflow</div><div class="pc-d">Schedule recurring tasks across tools</div>
+          </div>
+          <div class="pc" onclick="sendQ('Write a 5-email cold outreach sequence for a B2B SaaS product targeting HR managers')">
+            <div class="pc-ico">✉️</div><div class="pc-t">Write & Draft</div><div class="pc-d">Emails, docs, and copy that convert</div>
+          </div>
+          <div class="pc" onclick="sendQ('Build me a task manager app that connects to my Notion database and sends daily Slack digests')">
+            <div class="pc-ico">⚡</div><div class="pc-t">Build an Agent App</div><div class="pc-d">Turn sessions into reusable agents</div>
+          </div>
+        </div>
+      </div>
+      <div id="msgs"></div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div class="input-shell">
+      <textarea class="chat-inp" id="chat-inp" placeholder="Message your Super Agent…" rows="1" onkeydown="onKey(event)" oninput="autoSz(this)"></textarea>
+      <div class="inp-bar">
+        <div class="inp-acts">
+          <button class="a-chip" onclick="toast('File upload ready')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>Attach
+          </button>
+          <button class="a-chip" onclick="toast('Web search enabled')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Search
+          </button>
+          <button class="a-chip" onclick="toast('30+ integrations available')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>Connect
+          </button>
+          <button class="a-chip" onclick="toast('Schedule a recurring job')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Schedule
+          </button>
+        </div>
+        <button class="send-btn" onclick="sendMsg()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:8px;font-size:10px;color:var(--text3)">Super Agent may make mistakes. Review important outputs.</div>
+  </div>
+</div>
+
+<!-- ── REWARDS ── -->
+<div id="page-rewards" class="page">
+  <div class="pg-hdr">
+    <div class="pg-title">
+      <svg class="pg-title-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Rewards
+    </div>
+    <div class="hdr-tabs" id="r-tabs">
+      <div class="htab active" onclick="rTab('refer',this)">Refer</div>
+      <div class="htab" onclick="rTab('tasks',this)">Tasks</div>
+      <div class="htab" onclick="rTab('leaderboard',this)">Leaderboard</div>
+    </div>
+  </div>
+
+  <div class="pg-body">
+    <div class="pg-in">
+
+      <!-- REFER -->
+      <div id="rtab-refer">
+        <div class="hero">
+          <div class="hero-txt">
+            <div class="hero-eye">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Referral Program
+            </div>
+            <h2 class="hero-h">Earn credits for every friend you bring to CREAO</h2>
+            <p class="hero-p">Share your unique link. When a friend signs up and activates their account, you both earn credits — and you climb the global leaderboard.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-c"><div class="stat-v" id="s-refs">0</div><div class="stat-l">Total Referrals</div></div>
+            <div class="stat-c"><div class="stat-v" id="s-cred">$0</div><div class="stat-l">Credits Earned</div></div>
+          </div>
+        </div>
+
+        <div class="ref-box">
+          <div class="ref-lbl">Your unique referral link</div>
+          <div class="ref-row">
+            <input class="ref-inp" id="ref-link" value="https://agent.creao.ai/signup?ref=jd8x9k" readonly/>
+            <button class="copy-btn" onclick="copyRef()">Copy Link</button>
+          </div>
+          <div class="share-row">
+            <span class="share-hint">Share on</span>
+            <button class="share-btn" onclick="toast('Opening X / Twitter…')">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.262 5.638zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              Twitter / X
+            </button>
+            <button class="share-btn" onclick="toast('Opening LinkedIn…')">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+              LinkedIn
+            </button>
+            <button class="share-btn" onclick="toast('Opening email client…')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+              Email
+            </button>
+            <button class="share-btn" onclick="copyRef()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="sec-hd">How It Works</div>
+        <div class="steps">
+          <div class="step"><div class="step-n">1</div><div class="step-t">Share your link</div><div class="step-d">Copy your unique referral link and share it with friends, colleagues, or your community.</div></div>
+          <div class="step"><div class="step-n">2</div><div class="step-t">They sign up</div><div class="step-d">When someone joins CREAO using your link, they receive a welcome bonus to get started.</div></div>
+          <div class="step"><div class="step-n">3</div><div class="step-t">You both earn</div><div class="step-d">Once they activate their account, you both receive credits — and you rise in the leaderboard.</div></div>
+        </div>
+
+        <div class="sec-hd">Your Referrals</div>
+        <div class="dt-wrap">
+          <div class="dt-hdr"><span class="dt-title">Referral History</span><span class="dt-badge" id="ref-badge">0 total</span></div>
+          <div class="empty-row">No referrals yet — share your link to get started 🚀</div>
+        </div>
+      </div>
+
+      <!-- TASKS -->
+      <div id="rtab-tasks" style="display:none">
+        <div class="hero" style="margin-bottom:20px">
+          <div class="hero-txt">
+            <div class="hero-eye">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              Task Rewards
+            </div>
+            <h2 class="hero-h">Earn credits by completing simple tasks</h2>
+            <p class="hero-p">Each task you complete earns CREAO credits toward your subscription. No tricks, no cost — just rewards for exploring the platform.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-c"><div class="stat-v" id="tc-val">0</div><div class="stat-l">Credits Earned</div></div>
+            <div class="stat-c"><div class="stat-v" id="td-val">0/5</div><div class="stat-l">Tasks Done</div></div>
+          </div>
+        </div>
+        <div class="prog-box">
+          <div class="prog-hdr"><span class="prog-t">Overall Progress</span><span class="prog-pct" id="prog-pct">0%</span></div>
+          <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        </div>
+        <div class="sec-hd">Available Tasks</div>
+        <div class="tasks-list" id="tasks-list"></div>
+      </div>
+
+      <!-- LEADERBOARD -->
+      <div id="rtab-leaderboard" style="display:none">
+        <div class="hero" style="margin-bottom:20px">
+          <div class="hero-txt">
+            <div class="hero-eye">🏆 Global Leaderboard</div>
+            <h2 class="hero-h">Top referrers win exclusive CREAO perks</h2>
+            <p class="hero-p">The top 3 referrers each month receive extended Pro access, early feature drops, and official CREAO Ambassador status.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-c"><div class="stat-v">—</div><div class="stat-l">Your Rank</div></div>
+            <div class="stat-c"><div class="stat-v">0</div><div class="stat-l">Your Points</div></div>
+          </div>
+        </div>
+        <div class="dt-wrap">
+          <div class="dt-hdr"><span class="dt-title">🌎 Global Rankings</span><span class="dt-badge">May 2026</span></div>
+          <div id="lb-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── AGENTS ── -->
+<div id="page-agents" class="page">
+  <div class="pg-hdr">
+    <div class="pg-title">
+      <svg class="pg-title-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      My Agents
+    </div>
+    <div style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn-o" onclick="toast('Browsing agent library…')">Browse Library</button>
+      <button class="btn-p" onclick="toast('Opening agent builder…')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Agent
+      </button>
+    </div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-in">
+      <div class="sec-hd">Pinned Agents</div>
+      <div class="agents-grid" id="agents-grid"></div>
+      <div class="sec-hd">Recent Sessions</div>
+      <div class="dt-wrap">
+        <table>
+          <thead><tr><th>Agent</th><th>Status</th><th>Last Run</th><th>Duration</th><th></th></tr></thead>
+          <tbody id="sess-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FILES ── -->
+<div id="page-files" class="page">
+  <div class="pg-hdr">
+    <div class="pg-title">
+      <svg class="pg-title-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      Files
+    </div>
+    <div style="margin-left:auto">
+      <button class="btn-p" onclick="toast('Upload dialog opening…')">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Upload
+      </button>
+    </div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-in">
+      <div class="sec-hd">Recent Files</div>
+      <div class="files-grid" id="files-grid"></div>
+      <div class="sec-hd">Agent Outputs</div>
+      <div class="dt-wrap"><div class="empty-row">No agent outputs yet. Run an agent to generate files here.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── INTEGRATIONS ── -->
+<div id="page-integrations" class="page">
+  <div class="pg-hdr">
+    <div class="pg-title">
+      <svg class="pg-title-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+      Integrations
+    </div>
+    <div style="margin-left:auto;font-size:12px;color:var(--text2);background:var(--surface);border:1px solid var(--border);padding:5px 12px;border-radius:7px">30+ connectors</div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-in">
+      <div class="sec-hd">Connected</div>
+      <div class="int-grid" id="int-conn"></div>
+      <div class="sec-hd" style="margin-top:8px">Available</div>
+      <div class="int-grid" id="int-avail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SETTINGS ── -->
+<div id="page-settings" class="page">
+  <div class="pg-hdr">
+    <div class="pg-title">
+      <svg class="pg-title-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </div>
+  </div>
+  <div class="pg-body">
+    <div class="pg-in" style="max-width:600px">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="dt-wrap" style="padding:20px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:16px">Profile</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div><div class="s-field">Full Name</div><input class="s-input" value="John Doe"/></div>
+            <div><div class="s-field">Email</div><input class="s-input" value="john@example.com" readonly style="color:var(--text3)"/></div>
+          </div>
+          <button class="btn-p" style="margin-top:14px" onclick="toast('Profile saved ✓')">Save Changes</button>
+        </div>
+        <div class="dt-wrap" style="padding:20px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px">Current Plan</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:16px">You are on the Free plan. Upgrade to unlock more agent runs and integrations.</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+            <div style="background:var(--surface2);border:1.5px solid var(--accent-border);border-radius:10px;padding:14px;text-align:center">
+              <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:4px">Free</div>
+              <div style="font-size:22px;font-weight:700">$0</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">Current plan</div>
+            </div>
+            <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:14px;text-align:center;cursor:pointer" onclick="toast('Redirecting to checkout…')">
+              <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:4px">Pro</div>
+              <div style="font-size:22px;font-weight:700">$29</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">per month</div>
+            </div>
+            <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:14px;text-align:center;cursor:pointer" onclick="toast('Redirecting to checkout…')">
+              <div style="font-size:11px;font-weight:700;color:var(--purple);margin-bottom:4px">Business</div>
+              <div style="font-size:22px;font-weight:700">$99</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">per month</div>
+            </div>
+          </div>
+        </div>
+        <div class="dt-wrap" style="padding:20px;border-color:rgba(248,113,113,0.2)">
+          <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:10px">Danger Zone</div>
+          <button style="padding:8px 16px;border-radius:7px;border:1px solid var(--red-dim);background:var(--red-dim);color:var(--red);font-size:12px;font-weight:600;cursor:pointer" onclick="toast('Account deletion requires email confirmation')">Delete Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"><div class="t-dot"></div><span id="t-msg"></span></div>
+
+<script>
+/* NAV */
+function navigate(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById('page-'+id);if(p)p.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.page===id));
+}
+
+/* TOAST */
+let tt=null;
+function toast(m,d=2600){
+  const el=document.getElementById('toast');
+  document.getElementById('t-msg').textContent=m;
+  el.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>el.classList.remove('show'),d);
+}
+
+/* CHAT */
+const MODS=['Auto','Claude 3.5','GPT-4o','Gemini 1.5','Perplexity'];
+let mi=0,busy=false,hist=[];
+function cycleModel(){mi=(mi+1)%MODS.length;document.getElementById('m-name').textContent=MODS[mi];toast('Model: '+MODS[mi])}
+function autoSz(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,200)+'px'}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function sendQ(t){document.getElementById('chat-inp').value=t;sendMsg();}
+
+const RS=[
+  "On it. I'm running a live web search and cross-referencing the top sources now — compiling a structured report you can use immediately.",
+  "Workflow configured. I've connected to your tools and scheduled the first run. You'll see the first execution fire automatically.",
+  "Crafting the draft now with context-aware personalization for each stage of the sequence.",
+  "Building the agent app now. Scaffolding the structure, wiring the integrations, and producing a ready-to-run version you can deploy with one click.",
+  "Working in a dedicated sandbox. Research phase complete — compiling findings into a clean, actionable deliverable for you now.",
+  "Done. Analyzed 14 sources, cross-referenced the data, and compiled a structured brief with the top insights. Want me to save this as a reusable agent?"
+];
+
+function sendMsg(){
+  const inp=document.getElementById('chat-inp');
+  const t=inp.value.trim();if(!t||busy)return;
+  inp.value='';inp.style.height='auto';
+  document.getElementById('empty-ch').style.display='none';
+  addMsg('user',t);hist.push(t.substring(0,38));renderRecent();
+  busy=true;addTyping();
+  setTimeout(()=>{removeTyping();addMsg('assistant',RS[Math.floor(Math.random()*RS.length)]);busy=false;},1100+Math.random()*900);
+}
+
+function addMsg(role,text){
+  const c=document.getElementById('msgs'),d=document.createElement('div');
+  d.className='msg '+role;
+  if(role==='assistant'){
+    d.innerHTML=`<div class="msg-meta"><div class="msg-av">CR</div>Super Agent</div>
+      <div class="msg-bub">${esc(text)}</div>
+      <div class="msg-tools">
+        <button class="t-btn" onclick="navigator.clipboard.writeText('${eJs(text)}');toast('Copied!')">Copy</button>
+        <button class="t-btn" onclick="toast('Saved as agent ✓')">Save as Agent</button>
+        <button class="t-btn" onclick="toast('Regenerating…')">Regenerate</button>
+      </div>`;
+  }else{d.innerHTML=`<div class="msg-bub">${esc(text)}</div>`;}
+  c.appendChild(d);scrollFeed();
+}
+function addTyping(){
+  const c=document.getElementById('msgs'),d=document.createElement('div');
+  d.className='msg assistant';d.id='ty';
+  d.innerHTML=`<div class="msg-meta"><div class="msg-av">CR</div>Super Agent</div>
+    <div class="typing-wrap"><div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div></div>`;
+  c.appendChild(d);scrollFeed();
+}
+function removeTyping(){const t=document.getElementById('ty');if(t)t.remove();}
+function clearChat(){document.getElementById('msgs').innerHTML='';document.getElementById('empty-ch').style.display='';hist=[];renderRecent();}
+function scrollFeed(){const f=document.getElementById('chat-feed');f.scrollTop=f.scrollHeight;}
+function renderRecent(){
+  document.getElementById('recent-list').innerHTML=hist.slice(-5).reverse()
+    .map(t=>`<div class="recent-item"><div class="rdot"></div>${t}…</div>`).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function eJs(s){return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
+
+/* REWARDS TABS */
+function rTab(n,el){
+  document.querySelectorAll('#r-tabs .htab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  ['refer','tasks','leaderboard'].forEach(t=>document.getElementById('rtab-'+t).style.display=(t===n?'block':'none'));
+}
+function copyRef(){
+  navigator.clipboard.writeText(document.getElementById('ref-link').value).catch(()=>{});
+  toast('Referral link copied! 🎉');
+}
+
+/* TASKS */
+const TASKS=[
+  {id:0,ico:'🔗',cl:'ti-g',name:'Share your referral link',desc:'Post your unique link on social media, a newsletter, or to a colleague.',pts:5,done:false,cta:'Share Now'},
+  {id:1,ico:'👤',cl:'ti-b',name:'Complete your profile',desc:'Add your full name, avatar, and timezone to your account.',pts:10,done:false,cta:'Go to Profile'},
+  {id:2,ico:'🤖',cl:'ti-p',name:'Run your first agent',desc:'Create and execute your very first reusable agent workflow.',pts:15,done:false,cta:'Build Agent'},
+  {id:3,ico:'🔌',cl:'ti-g',name:'Connect an integration',desc:'Link Google Drive, Slack, Notion, or any of the 30+ available connectors.',pts:20,done:false,cta:'Connect'},
+  {id:4,ico:'⭐',cl:'ti-y',name:'Leave a review',desc:'Share your experience on Product Hunt or G2 to help others discover CREAO.',pts:25,done:false,cta:'Leave Review'},
+];
+let tcr=0;
+function renderTasks(){
+  const done=TASKS.filter(t=>t.done).length,tot=TASKS.length,pct=Math.round(done/tot*100);
+  document.getElementById('tc-val').textContent=tcr;
+  document.getElementById('td-val').textContent=done+'/'+tot;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('tasks-list').innerHTML=TASKS.map(t=>`
+    <div class="task-row${t.done?' done':''}">
+      <div class="t-ico ${t.cl}">${t.ico}</div>
+      <div class="t-body"><div class="t-name">${t.name}</div><div class="t-desc">${t.desc}</div></div>
+      <div class="t-end">
+        <div class="t-rwd">+${t.pts} credits</div>
+        ${t.done?'<div class="done-ck">✓</div>':`<button class="cta-btn" onclick="doTask(${t.id})">${t.cta}</button>`}
+      </div>
+    </div>`).join('');
+}
+function doTask(id){
+  const t=TASKS.find(x=>x.id===id);if(!t||t.done)return;
+  t.done=true;tcr+=t.pts;toast('+'+t.pts+' credits earned! 🎉');renderTasks();
+}
+renderTasks();
+
+/* LEADERBOARD */
+const LB=[
+  {r:1,av:'SK',n:'Sarah K.',c:'#6ee7b7',ref:48,pts:480},
+  {r:2,av:'MR',n:'Marcus R.',c:'#60a5fa',ref:41,pts:410},
+  {r:3,av:'AP',n:'Ana P.',c:'#a78bfa',ref:37,pts:370},
+  {r:4,av:'TL',n:'Tom L.',c:'#fb923c',ref:29,pts:290},
+  {r:5,av:'JC',n:'Julia C.',c:'#f472b6',ref:24,pts:240},
+  {r:6,av:'BN',n:'Ben N.',c:'#34d399',ref:19,pts:190},
+  {r:7,av:'EM',n:'Elsa M.',c:'#818cf8',ref:15,pts:150},
+  {r:8,av:'DK',n:'David K.',c:'#fb7185',ref:12,pts:120},
+  {r:9,av:'PR',n:'Priya R.',c:'#fbbf24',ref:9,pts:90},
+  {r:10,av:'WL',n:'Wei L.',c:'#2dd4bf',ref:7,pts:70},
+];
+const RE={1:'🥇',2:'🥈',3:'🥉'},RC={1:'r1',2:'r2',3:'r3'};
+document.getElementById('lb-list').innerHTML=LB.map(p=>`
+  <div class="lb-item">
+    <div class="lb-rk ${RC[p.r]||''}">${RE[p.r]||p.r}</div>
+    <div class="lb-av" style="background:${p.c}">${p.av}</div>
+    <div class="lb-nc"><div class="lb-n">${p.n}</div><div class="lb-r">${p.ref} referrals</div></div>
+    <div class="lb-pts">${p.pts} pts</div>
+  </div>`).join('');
+
+/* AGENTS */
+const AGS=[
+  {ico:'📊',cl:'ti-g',n:'Weekly Sales Report',r:'24 runs',d:'Pulls last week\'s data from Google Sheets every Monday and posts a formatted summary to #revenue in Slack.',s:'Every Mon 9am'},
+  {ico:'📧',cl:'ti-b',n:'Cold Outreach Sender',r:'156 runs',d:'Researches prospects, writes personalized emails, and queues them in Gmail for review before sending.',s:'Daily 8am'},
+  {ico:'🔍',cl:'ti-p',n:'Competitor Monitor',r:'31 runs',d:'Scrapes competitor pricing pages and blogs daily, summarizes changes, and appends notes to a shared Notion doc.',s:'Daily 7am'},
+];
+document.getElementById('agents-grid').innerHTML=AGS.map(a=>`
+  <div class="ag-card" onclick="toast('Opening: ${a.n}')">
+    <div class="ag-top">
+      <div class="ag-ico ${a.cl}">${a.ico}</div>
+      <div><div class="ag-meta-n">${a.n}</div><div class="ag-meta-r">${a.r} total</div></div>
+    </div>
+    <div class="ag-desc">${a.d}</div>
+    <div class="ag-foot">
+      <div class="ag-sched">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${a.s}
+      </div>
+      <button class="ag-run" onclick="event.stopPropagation();toast('Running: ${a.n}…')">Run Now</button>
+    </div>
+  </div>`).join('');
+
+const SESS=[
+  {n:'Weekly Sales Report',s:'Completed',l:'2 hrs ago',d:'1m 12s'},
+  {n:'Cold Outreach Sender',s:'Running',l:'Now',d:'—'},
+  {n:'Competitor Monitor',s:'Completed',l:'5 hrs ago',d:'3m 44s'},
+  {n:'Weekly Sales Report',s:'Completed',l:'1 week ago',d:'58s'},
+  {n:'Competitor Monitor',s:'Failed',l:'2 days ago',d:'—'},
+];
+const SC={Completed:'pill-g',Running:'pill-g',Failed:'pill-r'};
+document.getElementById('sess-tbody').innerHTML=SESS.map(s=>`
+  <tr style="cursor:pointer" onclick="toast('Opening session logs…')">
+    <td style="font-weight:500">${s.n}</td>
+    <td><span class="pill ${SC[s.s]}"><span class="pdot"></span>${s.s}</span></td>
+    <td style="color:var(--text3)">${s.l}</td>
+    <td style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--text3)">${s.d}</td>
+    <td style="text-align:right;color:var(--text3)">›</td>
+  </tr>`).join('');
+
+/* FILES */
+const FILES=[
+  {ico:'📄',bg:'var(--blue-dim)',n:'Q1 Sales Report.pdf',m:'2.4 MB · 3 days ago'},
+  {ico:'📊',bg:'var(--accent-dim)',n:'Competitor Matrix.xlsx',m:'840 KB · 5 days ago'},
+  {ico:'📝',bg:'var(--purple-dim)',n:'Outreach Sequence.docx',m:'120 KB · 1 week ago'},
+  {ico:'🗂️',bg:'var(--yellow-dim)',n:'Prospect List.csv',m:'560 KB · 2 weeks ago'},
+  {ico:'🖼️',bg:'var(--red-dim)',n:'Brand Assets.zip',m:'14 MB · 3 weeks ago'},
+  {ico:'📋',bg:'var(--accent-dim)',n:'Meeting Notes.md',m:'18 KB · Yesterday'},
+];
+document.getElementById('files-grid').innerHTML=FILES.map(f=>`
+  <div class="f-card" onclick="toast('Opening: ${f.n}')">
+    <div class="f-ico" style="background:${f.bg}">${f.ico}</div>
+    <div class="f-name">${f.n}</div><div class="f-meta">${f.m}</div>
+  </div>`).join('');
+
+/* INTEGRATIONS */
+const IC=[
+  {ico:'📧',n:'Gmail',d:'Send & read emails'},
+  {ico:'📅',n:'Google Calendar',d:'Manage events'},
+  {ico:'📊',n:'Google Sheets',d:'Read & write data'},
+  {ico:'💬',n:'Slack',d:'Post messages'},
+];
+const IA=[
+  {ico:'📝',n:'Notion',d:'Pages & databases'},
+  {ico:'🐙',n:'GitHub',d:'Repos & issues'},
+  {ico:'🔷',n:'LinkedIn',d:'Profile & posts'},
+  {ico:'🐦',n:'X (Twitter)',d:'Tweets & DMs'},
+  {ico:'📌',n:'Trello',d:'Boards & cards'},
+  {ico:'🔥',n:'Firecrawl',d:'Web scraping'},
+  {ico:'🤖',n:'OpenAI',d:'GPT models'},
+  {ico:'♾️',n:'Zapier',d:'Zap automation'},
+];
+document.getElementById('int-conn').innerHTML=IC.map(i=>`
+  <div class="int-card"><div class="int-ico">${i.ico}</div>
+    <div><div class="int-n">${i.n}</div><div class="int-d">${i.d}</div></div>
+    <div class="int-st"><span class="conn-badge">Connected</span></div>
+  </div>`).join('');
+document.getElementById('int-avail').innerHTML=IA.map(i=>`
+  <div class="int-card"><div class="int-ico">${i.ico}</div>
+    <div><div class="int-n">${i.n}</div><div class="int-d">${i.d}</div></div>
+    <div class="int-st"><button class="conn-cta" onclick="event.stopPropagation();toast('Connecting ${i.n}…')">Connect</button></div>
+  </div>`).join('');
+</script>
+</body>
+</html>
